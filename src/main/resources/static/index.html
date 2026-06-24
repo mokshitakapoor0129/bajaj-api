@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BFHL API — Bajaj Finserv Health</title>
+    <meta name="description" content="Bajaj Finserv Health REST API Challenge - Data processor that categorizes numbers, alphabets, and special characters.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Animated background blobs -->
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="16 18 22 12 16 6"></polyline>
+                        <polyline points="8 6 2 12 8 18"></polyline>
+                    </svg>
+                </div>
+                <div>
+                    <h1>BFHL API</h1>
+                    <p class="subtitle">Bajaj Finserv Health — Data Processor</p>
+                </div>
+            </div>
+            <div class="status-badge" id="statusBadge">
+                <span class="status-dot"></span>
+                <span>API Online</span>
+            </div>
+        </header>
+
+        <!-- Input Section -->
+        <section class="card input-card" id="inputCard">
+            <div class="card-header">
+                <div class="card-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h2>Input Data</h2>
+                    <p>Enter a JSON array of mixed data (numbers, alphabets, special characters)</p>
+                </div>
+            </div>
+            <div class="input-group">
+                <label for="dataInput" class="input-label">JSON Input</label>
+                <div class="textarea-wrapper">
+                    <textarea 
+                        id="dataInput" 
+                        placeholder='{ "data": ["1", "a", "2", "b", "@", "C", "5"] }'
+                        spellcheck="false"
+                    >{ "data": ["1", "a", "2", "b", "@", "C", "5"] }</textarea>
+                    <div class="textarea-glow"></div>
+                </div>
+                <div class="input-actions">
+                    <button class="btn btn-secondary" id="clearBtn" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                        </svg>
+                        Clear
+                    </button>
+                    <button class="btn btn-primary" id="submitBtn" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                        Process Data
+                        <div class="btn-loader" id="btnLoader"></div>
+                    </button>
+                </div>
+            </div>
+            <div class="error-message" id="errorMessage"></div>
+        </section>
+
+        <!-- Response Section -->
+        <section class="response-section" id="responseSection" style="display: none;">
+            <!-- Status Bar -->
+            <div class="status-bar" id="statusBar">
+                <div class="status-info">
+                    <span class="status-icon" id="statusIcon">✓</span>
+                    <div>
+                        <span class="status-text" id="statusText">Success</span>
+                        <span class="response-time" id="responseTime"></span>
+                    </div>
+                </div>
+                <div class="user-info">
+                    <span class="user-label">User ID</span>
+                    <span class="user-id" id="userId"></span>
+                </div>
+            </div>
+
+            <!-- Info Cards Row -->
+            <div class="info-row">
+                <div class="info-card" id="emailCard">
+                    <div class="info-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline>
+                        </svg>
+                    </div>
+                    <div class="info-label">Email</div>
+                    <div class="info-value" id="emailValue">—</div>
+                </div>
+                <div class="info-card" id="rollCard">
+                    <div class="info-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                        </svg>
+                    </div>
+                    <div class="info-label">Roll Number</div>
+                    <div class="info-value" id="rollValue">—</div>
+                </div>
+                <div class="info-card" id="sumCard">
+                    <div class="info-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                        </svg>
+                    </div>
+                    <div class="info-label">Sum of Numbers</div>
+                    <div class="info-value info-value-large" id="sumValue">0</div>
+                </div>
+            </div>
+
+            <!-- Data Cards Grid -->
+            <div class="data-grid">
+                <div class="data-card data-card-even">
+                    <div class="data-card-header">
+                        <span class="data-card-dot" style="background: #10b981;"></span>
+                        <h3>Even Numbers</h3>
+                        <span class="data-count" id="evenCount">0</span>
+                    </div>
+                    <div class="data-tags" id="evenNumbers">
+                        <span class="empty-state">No even numbers</span>
+                    </div>
+                </div>
+
+                <div class="data-card data-card-odd">
+                    <div class="data-card-header">
+                        <span class="data-card-dot" style="background: #f59e0b;"></span>
+                        <h3>Odd Numbers</h3>
+                        <span class="data-count" id="oddCount">0</span>
+                    </div>
+                    <div class="data-tags" id="oddNumbers">
+                        <span class="empty-state">No odd numbers</span>
+                    </div>
+                </div>
+
+                <div class="data-card data-card-alpha">
+                    <div class="data-card-header">
+                        <span class="data-card-dot" style="background: #6366f1;"></span>
+                        <h3>Alphabets</h3>
+                        <span class="data-count" id="alphaCount">0</span>
+                    </div>
+                    <div class="data-tags" id="alphabets">
+                        <span class="empty-state">No alphabets</span>
+                    </div>
+                </div>
+
+                <div class="data-card data-card-special">
+                    <div class="data-card-header">
+                        <span class="data-card-dot" style="background: #ec4899;"></span>
+                        <h3>Special Characters</h3>
+                        <span class="data-count" id="specialCount">0</span>
+                    </div>
+                    <div class="data-tags" id="specialChars">
+                        <span class="empty-state">No special characters</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alternating Caps Card -->
+            <div class="card alt-caps-card" id="altCapsCard">
+                <div class="card-header">
+                    <div class="card-icon alt-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2>Alternating Caps (Reversed)</h2>
+                        <p>Alphabets concatenated in reverse order with alternating capitalization</p>
+                    </div>
+                </div>
+                <div class="alt-caps-display" id="altCapsDisplay">—</div>
+            </div>
+
+            <!-- Raw JSON Toggle -->
+            <div class="card raw-json-card">
+                <button class="json-toggle" id="jsonToggle" type="button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>
+                    </svg>
+                    View Raw JSON Response
+                    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+                <pre class="json-output" id="jsonOutput" style="display: none;"></pre>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Built with Spring Boot 3.2 &bull; POST <code>/bfhl</code></p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
